@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+await import('../web/model.js');const m=globalThis.FolsiaModel;const s=JSON.parse(fs.readFileSync(new URL('../contract/demo.snapshot.json',import.meta.url)));
+test('older live observation does not verify revision r2',()=>assert.equal(m.evidence(s.projects[3]),'SHIPPED CLAIM · UNVERIFIED'));
+test('ready to deploy never becomes live',()=>assert.equal(m.evidence(s.projects[1]),'READY TO DEPLOY · NOT VERIFIED'));
+test('paused project can complete work independently',()=>{assert.equal(s.projects[2].lifecycle,'paused');assert.equal(m.evidence(s.projects[2]),'WORK COMPLETE')});
+test('matching revision with timestamp is owner verified',()=>assert.equal(m.evidence(s.projects[6]),'OWNER VERIFIED · r1'));
+test('missing timestamp cannot verify live',()=>{const p=structuredClone(s.projects[6]);p.verification.checked_at=null;assert.equal(m.evidence(p),'SHIPPED CLAIM · UNVERIFIED')});
+test('unknown source time remains unknown',()=>assert.equal(m.freshness(s.projects[8]),'Source time unknown'));
+test('fresh capture does not freshen stale source',()=>{const p=structuredClone(s.projects[0]);p.update.source.captured_at='2027-01-01T00:00:00Z';assert.match(m.freshness(p,Date.parse('2027-01-01T00:00:00Z')),/^Stale/)});
+test('missing update is no data',()=>assert.equal(m.evidence(s.projects[5]),'NO ACTIVITY DATA'));
