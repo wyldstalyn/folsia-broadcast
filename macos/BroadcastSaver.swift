@@ -46,7 +46,7 @@ final class FolsiaScreenSaverView: ScreenSaverView {
     override func animateOneFrame() { needsDisplay = true }
     private func fill(_ r: NSRect, _ c: NSColor) { c.setFill(); r.fill() }
     private func text(_ s: String, _ r: NSRect, _ size: CGFloat, _ color: NSColor? = nil, bold: Bool = false, mono: Bool = false) {
-        let paragraph = NSMutableParagraphStyle(); paragraph.lineBreakMode = .byTruncatingTail
+        let paragraph = NSMutableParagraphStyle(); paragraph.lineBreakMode = .byWordWrapping
         let font = mono ? NSFont.monospacedSystemFont(ofSize: size, weight: bold ? .bold : .regular) : NSFont.systemFont(ofSize: size, weight: bold ? .semibold : .regular)
         (s as NSString).draw(with: r, options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine], attributes: [.font: font, .foregroundColor: color ?? ink, .paragraphStyle: paragraph])
     }
